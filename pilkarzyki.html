@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c1026" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>⚽ Piłkarzyki na kapsle — Domowa Konsolka</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./arcade.css" />
+  <style>
+    .turn-pill {
+      position: fixed;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: rgba(11, 15, 36, 0.86);
+      border: 2px solid var(--blue);
+      font-size: 15px;
+      font-weight: 900;
+      color: #fff;
+      white-space: nowrap;
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+    }
+    .turn-pill.p2 { border-color: var(--red); }
+  </style>
+</head>
+<body class="game-page">
+  <canvas id="canvas" class="game-canvas"></canvas>
+
+  <div class="top-bar">
+    <a href="./index.html" class="tool-btn" title="Wszystkie gry">🏠</a>
+    <div class="score-pill">
+      <span id="score-p1" class="p1-text">0</span>
+      <span class="sep-text">:</span>
+      <span id="score-p2" class="p2-text">0</span>
+    </div>
+    <button id="btn-sound" class="tool-btn" title="Dźwięk">🔊</button>
+    <button id="btn-fullscreen" class="tool-btn" title="Pełny ekran">⛶</button>
+    <button id="btn-restart" class="tool-btn" title="Menu gry">⚙️</button>
+  </div>
+
+  <div id="turn-pill" class="turn-pill hidden">🔵 Ruch: NIEBIESKI — naciągnij kapsel!</div>
+
+  <!-- START MENU -->
+  <div id="menu-overlay" class="overlay">
+    <div class="card">
+      <div class="card-emoji">⚽</div>
+      <h1>Piłkarzyki na kapsle</h1>
+      <p class="card-sub">Naciągnij swój kapsel palcem (jak z procy) i wbij piłkę do bramki! Pierwszy do <strong>5 goli</strong> wygrywa.</p>
+
+      <div class="opt-group">
+        <span class="opt-label">Tryb gry</span>
+        <div id="mode-pills" class="pills">
+          <button class="pill selected" data-mode="2p">👥 2 Graczy</button>
+          <button class="pill" data-mode="bot">🤖 1 Gracz vs Bot</button>
+        </div>
+      </div>
+
+      <div id="bot-diff-group" class="opt-group hidden">
+        <span class="opt-label">Poziom bota</span>
+        <div id="diff-pills" class="pills">
+          <button class="pill selected" data-diff="easy">🐣 Łatwy</button>
+          <button class="pill" data-diff="normal">⚡ Normalny</button>
+          <button class="pill" data-diff="hard">🔥 Trudny</button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-start" class="btn-primary">▶ KOPNIJ!</button>
+        <a href="./index.html" class="btn-secondary">🏠 Wszystkie gry</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- WIN OVERLAY -->
+  <div id="win-overlay" class="overlay hidden">
+    <div class="card">
+      <div class="card-emoji">🏆</div>
+      <div id="winner-badge" class="winner-banner winner-p1">Wygrywa Niebieski!</div>
+      <h2 id="win-score-text">5 : 3</h2>
+      <p class="card-sub">Piękne gole! Gramy rewanż?</p>
+      <div class="btn-row">
+        <button id="btn-rematch" class="btn-primary">🔄 Rewanż!</button>
+        <button id="btn-back-menu" class="btn-secondary">⚙️ Zmień tryb</button>
+        <a href="./index.html" class="btn-secondary">🏠 Wszystkie gry</a>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/pilkarzyki.js"></script>
+</body>
+</html>

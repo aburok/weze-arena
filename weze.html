@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1025" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Węże Arena" />
+  <title>Węże Arena — Gra bez reklam</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Main full-screen game canvas -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Floating / resting virtual joystick visual (for tablet touch) -->
+  <div id="joystick-base" class="joystick-base hidden" aria-hidden="true">
+    <div id="joystick-knob" class="joystick-knob"></div>
+  </div>
+
+  <!-- Top-right quick utility buttons (always accessible) -->
+  <div class="top-utility-bar">
+    <a href="./index.html" class="icon-btn" title="Wszystkie gry" aria-label="Powrót do listy gier" style="text-decoration:none;">🏠</a>
+    <button id="btn-sound" class="icon-btn" title="Dźwięk" aria-label="Przełącz dźwięk">🔊</button>
+    <button id="btn-fullscreen" class="icon-btn" title="Pełny ekran" aria-label="Pełny ekran">⛶</button>
+    <button id="btn-pause" class="icon-btn hidden" title="Pauza" aria-label="Pauza">⏸</button>
+  </div>
+
+  <!-- IN-GAME HUD -->
+  <div id="hud" class="hud hidden">
+    <!-- Left column: Score + Powerups + Minimap (away from bottom thumb zones) -->
+    <div class="hud-left">
+      <div class="score-card">
+        <div class="stat">
+          <span class="stat-label">Długość</span>
+          <span id="hud-length" class="stat-value accent">65</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <span class="stat-label">Pokonani</span>
+          <span id="hud-kills" class="stat-value">0</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <span class="stat-label">Rekord</span>
+          <span id="hud-best" class="stat-value gold">0</span>
+        </div>
+      </div>
+
+      <div id="hud-powerups" class="powerups-bar"></div>
+
+      <div class="minimap-wrap">
+        <canvas id="minimap-canvas" width="124" height="124"></canvas>
+      </div>
+    </div>
+
+    <!-- Right column: Leaderboard -->
+    <div class="hud-right">
+      <div class="leaderboard">
+        <div class="lb-title">🏆 Ranking</div>
+        <ol id="lb-list" class="lb-list"></ol>
+        <div id="lb-player-rank" class="lb-rank"></div>
+      </div>
+    </div>
+
+    <!-- Bottom-right: Big ergonomic Boost button for right thumb -->
+    <button id="btn-boost" class="boost-btn" aria-label="Turbo przyspieszenie">
+      <span class="boost-icon">⚡</span>
+      <span class="boost-text">TURBO</span>
+    </button>
+
+    <!-- Subtle hint on bottom-left for first few seconds -->
+    <div id="steer-hint" class="steer-hint">🕹️ Steruj lewym kciukiem</div>
+  </div>
+
+  <!-- START MENU OVERLAY -->
+  <div id="menu-overlay" class="overlay">
+    <div class="menu-card">
+      <div class="menu-header">
+        <span class="badge-noads">✨ 100% BEZ REKLAM</span>
+        <h1 class="game-title">WĘŻE <span>ARENA</span></h1>
+      </div>
+
+      <div class="menu-grid">
+        <!-- Left column: Preview + Name + Settings -->
+        <div class="menu-col-left">
+          <div class="preview-box">
+            <canvas id="skin-preview" width="320" height="106"></canvas>
+            <div id="preview-skin-name" class="preview-label">🌈 Tęcza</div>
+          </div>
+
+          <div class="field">
+            <label for="player-name">Twoje imię</label>
+            <input id="player-name" type="text" maxlength="14" placeholder="Wpisz imię..." autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <label>Poziom trudności</label>
+            <div id="diff-picker" class="pill-group">
+              <button class="pill" data-diff="easy">🐣 Łatwy</button>
+              <button class="pill" data-diff="normal">⚡ Normalny</button>
+              <button class="pill" data-diff="hard">🔥 Trudny</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Arena</label>
+            <div id="theme-picker" class="pill-group">
+              <button class="pill" data-theme="cosmos">🌌 Kosmos</button>
+              <button class="pill" data-theme="meadow">🌿 Łąka</button>
+              <button class="pill" data-theme="neon">⚡ Neon</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Sterowanie na tablecie</label>
+            <div id="control-picker" class="pill-group pill-group-2">
+              <button class="pill" data-control="joystick">🕹️ Joystick</button>
+              <button class="pill" data-control="follow">👆 Za palcem</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column: All 12 free skins -->
+        <div class="menu-col-right">
+          <div class="skins-header">
+            <label>Wybierz węża (wszystkie za darmo!)</label>
+            <span id="menu-best-badge" class="best-pill">🏆 Rekord: 0</span>
+          </div>
+          <div id="skins-grid" class="skins-grid"></div>
+        </div>
+      </div>
+
+      <div class="menu-actions">
+        <button id="btn-play" class="btn-primary">▶ GRAJ TERAZ</button>
+        <button id="btn-install" class="btn-secondary hidden">📲 Zainstaluj na tablecie</button>
+      </div>
+
+      <p class="controls-tip">
+        📱 Tablet / S Pen: lewa ręka steruje wężem, prawy kciuk trzyma <strong>⚡ TURBO</strong>
+      </p>
+    </div>
+  </div>
+
+  <!-- PAUSE OVERLAY -->
+  <div id="pause-overlay" class="overlay hidden">
+    <div class="modal-card">
+      <h2>⏸ Pauza</h2>
+      <p class="modal-sub">Chwila przerwy — węże grzecznie czekają!</p>
+      <div class="modal-buttons">
+        <button id="btn-resume" class="btn-primary">▶ Wznów grę</button>
+        <button id="btn-pause-menu" class="btn-secondary">🏠 Powrót do menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER OVERLAY -->
+  <div id="gameover-overlay" class="overlay hidden">
+    <div class="modal-card">
+      <div id="go-new-best" class="new-best-badge hidden">🎉 NOWY REKORD!</div>
+      <h2>Koniec rundy!</h2>
+      <p id="go-reason" class="modal-sub">Zatrzymał Cię: Smok</p>
+
+      <div class="go-stats">
+        <div class="go-stat">
+          <span class="go-stat-num" id="go-score">0</span>
+          <span class="go-stat-lbl">Długość</span>
+        </div>
+        <div class="go-stat">
+          <span class="go-stat-num" id="go-kills">0</span>
+          <span class="go-stat-lbl">Pokonani</span>
+        </div>
+        <div class="go-stat">
+          <span class="go-stat-num gold" id="go-best">0</span>
+          <span class="go-stat-lbl">Rekord 🏆</span>
+        </div>
+      </div>
+
+      <div class="modal-buttons">
+        <button id="btn-retry" class="btn-primary">🔄 Zagraj jeszcze raz</button>
+        <button id="btn-go-menu" class="btn-secondary">🎨 Zmień węża / Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

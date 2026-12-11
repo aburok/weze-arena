@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c1026" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>⚡ Pojedynek Refleksu — Domowa Konsolka</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./arcade.css" />
+  <style>
+    .reflex-arena {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #090d20;
+    }
+
+    @media (orientation: portrait) {
+      .reflex-arena {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr;
+      }
+      .zone-p2 {
+        order: -1;
+        transform: rotate(180deg);
+      }
+    }
+
+    .tap-zone {
+      position: relative;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 28px;
+      cursor: pointer;
+      touch-action: none;
+      transition: background 0.14s ease, transform 0.08s ease;
+    }
+
+    .zone-p1 {
+      background: radial-gradient(circle at 30% 50%, rgba(56, 189, 248, 0.24), #0c1633 75%);
+      border-right: 2px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .zone-p2 {
+      background: radial-gradient(circle at 70% 50%, rgba(255, 92, 141, 0.24), #260f24 75%);
+      border-left: 2px solid rgba(255, 255, 255, 0.12);
+    }
+
+    @media (orientation: portrait) {
+      .zone-p1 { border-right: none; border-top: 2px solid rgba(255, 255, 255, 0.12); }
+      .zone-p2 { border-left: none; border-top: 2px solid rgba(255, 255, 255, 0.12); }
+    }
+
+    .tap-zone:active {
+      filter: brightness(1.18);
+    }
+
+    .tap-zone.flash-win {
+      background: radial-gradient(circle, rgba(46, 213, 115, 0.55), rgba(16, 120, 62, 0.7)) !important;
+    }
+
+    .tap-zone.flash-fail {
+      background: radial-gradient(circle, rgba(255, 71, 87, 0.55), rgba(120, 18, 32, 0.75)) !important;
+    }
+
+    .zone-label {
+      font-size: clamp(18px, 2.5vw, 24px);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      opacity: 0.9;
+    }
+
+    .zone-score {
+      font-size: clamp(46px, 8vw, 76px);
+      font-weight: 900;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .zone-msg {
+      min-height: 28px;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--gold);
+      text-align: center;
+    }
+
+    .zone-hint {
+      font-size: 14px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    /* Center floating prompt card */
+    .center-stage {
+      position: fixed;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      z-index: 30;
+      width: min(350px, 84vw);
+      padding: 22px 20px;
+      border-radius: 28px;
+      background: rgba(13, 18, 44, 0.94);
+      border: 3px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65);
+      text-align: center;
+      pointer-events: none;
+      transition: border-color 0.14s ease, background 0.14s ease, transform 0.12s ease;
+    }
+
+    .center-stage.go {
+      border-color: #2ed573;
+      background: rgba(12, 54, 34, 0.95);
+      box-shadow: 0 0 46px rgba(46, 213, 115, 0.55);
+      transform: translate(-50%, -50%) scale(1.04);
+    }
+
+    .center-stage.trap {
+      border-color: #ff4757;
+      background: rgba(58, 12, 24, 0.95);
+    }
+
+    .stage-rule {
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .stage-visual {
+      font-size: clamp(44px, 8vw, 66px);
+      font-weight: 900;
+      line-height: 1.15;
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .stage-sub {
+      margin-top: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #cbd5e1;
+      min-height: 22px;
+    }
+  </style>
+</head>
+<body class="game-page">
+  <div class="top-bar">
+    <a href="./index.html" class="tool-btn" title="Wszystkie gry">🏠</a>
+    <div class="score-pill">
+      <span id="score-p1" class="p1-text">0</span>
+      <span class="sep-text">:</span>
+      <span id="score-p2" class="p2-text">0</span>
+    </div>
+    <button id="btn-sound" class="tool-btn" title="Dźwięk">🔊</button>
+    <button id="btn-fullscreen" class="tool-btn" title="Pełny ekran">⛶</button>
+    <button id="btn-restart" class="tool-btn" title="Menu gry">⚙️</button>
+  </div>
+
+  <div class="reflex-arena">
+    <button id="zone-p1" class="tap-zone zone-p1" type="button">
+      <span class="zone-label p1-text">NIEBIESKI</span>
+      <span id="zscore-p1" class="zone-score p1-text">0</span>
+      <span id="zmsg-p1" class="zone-msg"></span>
+      <span class="zone-hint">👆 Klepnij swoją połowę!</span>
+    </button>
+
+    <button id="zone-p2" class="tap-zone zone-p2" type="button">
+      <span id="label-p2" class="zone-label p2-text">CZERWONY</span>
+      <span id="zscore-p2" class="zone-score p2-text">0</span>
+      <span id="zmsg-p2" class="zone-msg"></span>
+      <span id="hint-p2" class="zone-hint">👆 Klepnij swoją połowę!</span>
+    </button>
+  </div>
+
+  <div id="center-stage" class="center-stage">
+    <div id="stage-rule" class="stage-rule">PRZYGOTUJ SIĘ!</div>
+    <div id="stage-visual" class="stage-visual">⚡</div>
+    <div id="stage-sub" class="stage-sub">Kto pierwszy do 7 punktów?</div>
+  </div>
+
+  <!-- START MENU -->
+  <div id="menu-overlay" class="overlay">
+    <div class="card">
+      <div class="card-emoji">⚡</div>
+      <h1>Pojedynek Refleksu</h1>
+      <p class="card-sub">Kto ma szybsze palce? Klepnij swoją stronę ekranu w odpowiednim momencie — ale uważaj na pułapki! Gra do <strong>7 punktów</strong>.</p>
+
+      <div class="opt-group">
+        <span class="opt-label">Tryb gry</span>
+        <div id="mode-pills" class="pills">
+          <button class="pill selected" data-mode="2p">👥 2 Graczy</button>
+          <button class="pill" data-mode="bot">🤖 1 Gracz vs Bot</button>
+        </div>
+      </div>
+
+      <div id="bot-diff-group" class="opt-group hidden">
+        <span class="opt-label">Szybkość bota</span>
+        <div id="diff-pills" class="pills">
+          <button class="pill selected" data-diff="easy">🐣 Łatwy</button>
+          <button class="pill" data-diff="normal">⚡ Normalny</button>
+          <button class="pill" data-diff="hard">🔥 Trudny</button>
+        </div>
+      </div>
+
+      <div class="opt-group">
+        <span class="opt-label">Rodzaj wyzwań</span>
+        <div id="kind-pills" class="pills">
+          <button class="pill selected" data-kind="mix">🎲 Mix (4 gry!)</button>
+          <button class="pill" data-kind="green">🟢 Tylko zielone</button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-start" class="btn-primary">▶ START!</button>
+        <a href="./index.html" class="btn-secondary">🏠 Wszystkie gry</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- WIN OVERLAY -->
+  <div id="win-overlay" class="overlay hidden">
+    <div class="card">
+      <div class="card-emoji">🏆</div>
+      <div id="winner-badge" class="winner-banner winner-p1">Wygrywa Niebieski!</div>
+      <h2 id="win-score-text">7 : 5</h2>
+      <p id="win-best-ms" class="card-sub">Błyskawiczny refleks!</p>
+      <div class="btn-row">
+        <button id="btn-rematch" class="btn-primary">🔄 Rewanż!</button>
+        <button id="btn-back-menu" class="btn-secondary">⚙️ Zmień tryb</button>
+        <a href="./index.html" class="btn-secondary">🏠 Wszystkie gry</a>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/refleks.js"></script>
+</body>
+</html>

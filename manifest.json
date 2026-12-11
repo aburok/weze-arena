@@ -1,14 +1,14 @@
 {
-  "name": "Węże Arena — Gra bez reklam",
-  "short_name": "Węże Arena",
-  "description": "Kolorowa gra z wężami bez reklam i mikropłatności — idealna na tablet!",
+  "name": "Gry Arena — Domowa Konsolka bez reklam",
+  "short_name": "Gry Arena",
+  "description": "5 kolorowych gier na tablet bez reklam: Węże Arena, Cymbergaj, Mini-czołgi, Pojedynek Refleksu i Piłkarzyki na kapsle!",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],
   "orientation": "any",
-  "background_color": "#0d1025",
-  "theme_color": "#0d1025",
+  "background_color": "#0c1026",
+  "theme_color": "#0c1026",
   "categories": ["games", "kids"],
   "icons": [
     {

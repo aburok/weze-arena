@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c1026" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>🚜 Mini-czołgi — Domowa Konsolka</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./arcade.css" />
+  <style>
+    .tank-pad {
+      position: fixed;
+      z-index: 30;
+      width: 126px;
+      height: 126px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2.5px solid rgba(255, 255, 255, 0.26);
+      touch-action: none;
+    }
+    .tank-pad.p1 { border-color: rgba(56, 189, 248, 0.65); }
+    .tank-pad.p2 { border-color: rgba(255, 92, 141, 0.65); }
+    .tank-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 52px;
+      height: 52px;
+      margin-left: -26px;
+      margin-top: -26px;
+      border-radius: 50%;
+      pointer-events: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    }
+    .tank-pad.p1 .tank-knob { background: radial-gradient(circle at 35% 35%, #bae6fd, #0284c7); }
+    .tank-pad.p2 .tank-knob { background: radial-gradient(circle at 35% 35%, #fbcfe8, #e11d48); }
+
+    .fire-btn {
+      position: fixed;
+      z-index: 30;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.65);
+      color: #fff;
+      font-size: 32px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      touch-action: none;
+      transition: transform 0.08s ease;
+    }
+    .fire-btn:active, .fire-btn.active { transform: scale(0.9); }
+    .fire-btn.p1 {
+      background: radial-gradient(circle at 35% 30%, #38bdf8, #0369a1);
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.45);
+    }
+    .fire-btn.p2 {
+      background: radial-gradient(circle at 35% 30%, #ff5c8d, #be123c);
+      box-shadow: 0 8px 24px rgba(255, 92, 141, 0.45);
+    }
+
+    /* 2-Player layout: opposite sides of landscape tablet */
+    body.mode-2p #pad-p1  { left: 20px; bottom: 22px; }
+    body.mode-2p #fire-p1 { left: 26px; top: 76px; }
+    body.mode-2p #pad-p2  { right: 20px; top: 72px; }
+    body.mode-2p #fire-p2 { right: 26px; bottom: 26px; }
+
+    /* 1-Player vs Bot layout: classic bottom-left stick + bottom-right fire */
+    body.mode-bot #pad-p1  { left: 26px; bottom: 26px; }
+    body.mode-bot #fire-p1 { right: 28px; bottom: 32px; }
+    body.mode-bot #pad-p2,
+    body.mode-bot #fire-p2 { display: none; }
+
+    @media (max-width: 720px) {
+      .tank-pad { width: 102px; height: 102px; }
+      .tank-knob { width: 42px; height: 42px; margin-left: -21px; margin-top: -21px; }
+      .fire-btn { width: 78px; height: 78px; font-size: 26px; }
+    }
+  </style>
+</head>
+<body class="game-page mode-2p">
+  <canvas id="canvas" class="game-canvas"></canvas>
+
+  <div class="top-bar">
+    <a href="./index.html" class="tool-btn" title="Wszystkie gry">🏠</a>
+    <div class="score-pill">
+      <span id="score-p1" class="p1-text">0</span>
+      <span class="sep-text">:</span>
+      <span id="score-p2" class="p2-text">0</span>
+    </div>
+    <button id="btn-sound" class="tool-btn" title="Dźwięk">🔊</button>
+    <button id="btn-fullscreen" class="tool-btn" title="Pełny ekran">⛶</button>
+    <button id="btn-restart" class="tool-btn" title="Menu gry">⚙️</button>
+  </div>
+
+  <!-- Touch controls -->
+  <div id="controls" class="hidden">
+    <div id="pad-p1" class="tank-pad p1"><div id="knob-p1" class="tank-knob"></div></div>
+    <button id="fire-p1" class="fire-btn p1" aria-label="Strzał Niebieski">💥</button>
+    <div id="pad-p2" class="tank-pad p2"><div id="knob-p2" class="tank-knob"></div></div>
+    <button id="fire-p2" class="fire-btn p2" aria-label="Strzał Czerwony">💥</button>
+  </div>
+
+  <!-- START MENU -->
+  <div id="menu-overlay" class="overlay">
+    <div class="card">
+      <div class="card-emoji">🚜</div>
+      <h1>Mini-czołgi</h1>
+      <p class="card-sub">Strzelaj z rykoszetem od ścian! Zbieraj tarcze 🛡️ i potrójne strzały 💥. Gra do <strong>5 punktów</strong>.</p>
+
+      <div class="opt-group">
+        <span class="opt-label">Tryb gry</span>
+        <div id="mode-pills" class="pills">
+          <button class="pill selected" data-mode="2p">👥 2 Graczy</button>
+          <button class="pill" data-mode="bot">🤖 1 Gracz vs Bot</button>
+        </div>
+      </div>
+
+      <div id="bot-diff-group" class="opt-group hidden">
+        <span class="opt-label">Poziom bota</span>
+        <div id="diff-pills" class="pills">
+          <button class="pill selected" data-diff="easy">🐣 Łatwy</button>
+          <button class="pill" data-diff="normal">⚡ Normalny</button>
+          <button class="pill" data-diff="hard">🔥 Trudny</button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-start" class="btn-primary">▶ BITWA!</button>
+        <a href="./index.html" class="btn-secondary">🏠 Wszystkie gry</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- WIN OVERLAY -->
+  <div id="win-overlay" class="overlay hidden">
+    <div class="card">
+      <div class="card-emoji">🏆</div>
+      <div id="winner-badge" class="winner-banner winner-p1">Wygrywa Niebieski!</div>
+      <h2 id="win-score-text">5 : 3</h2>
+      <p class="card-sub">Super bitwa czołgów! Zagracie jeszcze raz?</p>
+      <div class="btn-row">
+        <button id="btn-rematch" class="btn-primary">🔄 Rewanż!</button>
+        <button id="btn-back-menu" class="btn-secondary">⚙️ Zmień tryb</button>
+        <a href="./index.html" class="btn-secondary">🏠 Wszystkie gry</a>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/czolgi.js"></script>
+</body>
+</html>
