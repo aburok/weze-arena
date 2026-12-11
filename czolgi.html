@@ -13,71 +13,100 @@
     .tank-pad {
       position: fixed;
       z-index: 30;
-      width: 126px;
-      height: 126px;
+      width: 136px;
+      height: 136px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.08);
-      border: 2.5px solid rgba(255, 255, 255, 0.26);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.06), rgba(10, 14, 30, 0.42));
+      border: 3px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 0 18px rgba(0, 0, 0, 0.35);
       touch-action: none;
     }
-    .tank-pad.p1 { border-color: rgba(56, 189, 248, 0.65); }
-    .tank-pad.p2 { border-color: rgba(255, 92, 141, 0.65); }
+    .tank-pad.p1 { border-color: rgba(56, 189, 248, 0.72); }
+    .tank-pad.p2 { border-color: rgba(255, 92, 141, 0.72); }
+
+    .tank-pad::after {
+      content: '✚';
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      color: rgba(255, 255, 255, 0.14);
+      pointer-events: none;
+    }
+
     .tank-knob {
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 52px;
-      height: 52px;
-      margin-left: -26px;
-      margin-top: -26px;
+      width: 58px;
+      height: 58px;
+      margin-left: -29px;
+      margin-top: -29px;
       border-radius: 50%;
       pointer-events: none;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      border: 2.5px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
     }
-    .tank-pad.p1 .tank-knob { background: radial-gradient(circle at 35% 35%, #bae6fd, #0284c7); }
-    .tank-pad.p2 .tank-knob { background: radial-gradient(circle at 35% 35%, #fbcfe8, #e11d48); }
+    .tank-pad.p1 .tank-knob { background: radial-gradient(circle at 35% 30%, #e0f2fe, #0284c7); }
+    .tank-pad.p2 .tank-knob { background: radial-gradient(circle at 35% 30%, #fce7f3, #e11d48); }
 
     .fire-btn {
       position: fixed;
       z-index: 30;
-      width: 96px;
-      height: 96px;
+      width: 102px;
+      height: 102px;
       border-radius: 50%;
-      border: 3px solid rgba(255, 255, 255, 0.65);
+      border: 3.5px solid rgba(255, 255, 255, 0.75);
       color: #fff;
-      font-size: 32px;
-      display: grid;
-      place-items: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
       cursor: pointer;
       touch-action: none;
-      transition: transform 0.08s ease;
+      transition: transform 0.08s ease, box-shadow 0.1s ease;
     }
+    .fire-btn .fire-ico { font-size: 32px; line-height: 1; }
+    .fire-btn .fire-txt { font-size: 11px; font-weight: 900; letter-spacing: 0.07em; }
     .fire-btn:active, .fire-btn.active { transform: scale(0.9); }
+
     .fire-btn.p1 {
-      background: radial-gradient(circle at 35% 30%, #38bdf8, #0369a1);
-      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.45);
+      background: radial-gradient(circle at 35% 28%, #38bdf8, #0369a1);
+      box-shadow: 0 10px 26px rgba(56, 189, 248, 0.48), inset 0 4px 10px rgba(255, 255, 255, 0.35);
     }
     .fire-btn.p2 {
-      background: radial-gradient(circle at 35% 30%, #ff5c8d, #be123c);
-      box-shadow: 0 8px 24px rgba(255, 92, 141, 0.45);
+      background: radial-gradient(circle at 35% 28%, #ff5c8d, #be123c);
+      box-shadow: 0 10px 26px rgba(255, 92, 141, 0.48), inset 0 4px 10px rgba(255, 255, 255, 0.35);
     }
 
     /* 2-Player layout: opposite sides of landscape tablet */
-    body.mode-2p #pad-p1  { left: 20px; bottom: 22px; }
+    body.mode-2p #pad-p1  { left: 16px; bottom: 20px; }
     body.mode-2p #fire-p1 { left: 26px; top: 76px; }
-    body.mode-2p #pad-p2  { right: 20px; top: 72px; }
-    body.mode-2p #fire-p2 { right: 26px; bottom: 26px; }
+    body.mode-2p #pad-p2  { right: 16px; top: 70px; }
+    body.mode-2p #fire-p2 { right: 26px; bottom: 24px; }
 
     /* 1-Player vs Bot layout: classic bottom-left stick + bottom-right fire */
-    body.mode-bot #pad-p1  { left: 26px; bottom: 26px; }
-    body.mode-bot #fire-p1 { right: 28px; bottom: 32px; }
+    body.mode-bot #pad-p1  { left: 24px; bottom: 24px; }
+    body.mode-bot #fire-p1 { right: 26px; bottom: 28px; }
     body.mode-bot #pad-p2,
     body.mode-bot #fire-p2 { display: none; }
 
-    @media (max-width: 720px) {
-      .tank-pad { width: 102px; height: 102px; }
-      .tank-knob { width: 42px; height: 42px; margin-left: -21px; margin-top: -21px; }
-      .fire-btn { width: 78px; height: 78px; font-size: 26px; }
+    .hp-bar-hud {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 15px;
+      letter-spacing: 1px;
+    }
+
+    @media (max-width: 760px) {
+      .tank-pad { width: 108px; height: 108px; }
+      .tank-knob { width: 46px; height: 46px; margin-left: -23px; margin-top: -23px; }
+      .fire-btn { width: 82px; height: 82px; }
+      .fire-btn .fire-ico { font-size: 26px; }
+      .fire-btn .fire-txt { font-size: 10px; }
     }
   </style>
 </head>
@@ -86,11 +115,13 @@
 
   <div class="top-bar">
     <a href="./index.html" class="tool-btn" title="Wszystkie gry">🏠</a>
+    <span id="hp-p1" class="hp-bar-hud">❤️❤️❤️</span>
     <div class="score-pill">
       <span id="score-p1" class="p1-text">0</span>
       <span class="sep-text">:</span>
       <span id="score-p2" class="p2-text">0</span>
     </div>
+    <span id="hp-p2" class="hp-bar-hud">❤️❤️❤️</span>
     <button id="btn-sound" class="tool-btn" title="Dźwięk">🔊</button>
     <button id="btn-fullscreen" class="tool-btn" title="Pełny ekran">⛶</button>
     <button id="btn-restart" class="tool-btn" title="Menu gry">⚙️</button>
@@ -99,9 +130,15 @@
   <!-- Touch controls -->
   <div id="controls" class="hidden">
     <div id="pad-p1" class="tank-pad p1"><div id="knob-p1" class="tank-knob"></div></div>
-    <button id="fire-p1" class="fire-btn p1" aria-label="Strzał Niebieski">💥</button>
+    <button id="fire-p1" class="fire-btn p1" aria-label="Strzał Niebieski">
+      <span class="fire-ico">💥</span>
+      <span class="fire-txt">OGNIA!</span>
+    </button>
     <div id="pad-p2" class="tank-pad p2"><div id="knob-p2" class="tank-knob"></div></div>
-    <button id="fire-p2" class="fire-btn p2" aria-label="Strzał Czerwony">💥</button>
+    <button id="fire-p2" class="fire-btn p2" aria-label="Strzał Czerwony">
+      <span class="fire-ico">💥</span>
+      <span class="fire-txt">OGNIA!</span>
+    </button>
   </div>
 
   <!-- START MENU -->
@@ -109,7 +146,7 @@
     <div class="card">
       <div class="card-emoji">🚜</div>
       <h1>Mini-czołgi</h1>
-      <p class="card-sub">Strzelaj z rykoszetem od ścian! Zbieraj tarcze 🛡️ i potrójne strzały 💥. Gra do <strong>5 punktów</strong>.</p>
+      <p class="card-sub">Celuj z laserem i odbijaj pociski od ścian! Rozwalaj skrzynki 📦 po ukryte bonusy (tarcza, rakieta, potrójny strzał). Każdy czołg ma <strong>3 serduszka</strong> — wygrywa pierwsza osoba z <strong>3 rundami</strong>!</p>
 
       <div class="opt-group">
         <span class="opt-label">Tryb gry</span>
@@ -128,8 +165,18 @@
         </div>
       </div>
 
+      <div class="opt-group">
+        <span class="opt-label">Pole bitwy</span>
+        <div id="theme-pills" class="pills">
+          <button class="pill selected" data-theme="auto">🎲 Zmienne</button>
+          <button class="pill" data-theme="desert">🏜️ Pustynia</button>
+          <button class="pill" data-theme="forest">🌲 Las</button>
+          <button class="pill" data-theme="snow">❄️ Zima</button>
+        </div>
+      </div>
+
       <div class="btn-row">
-        <button id="btn-start" class="btn-primary">▶ BITWA!</button>
+        <button id="btn-start" class="btn-primary">▶ DO BOJU!</button>
         <a href="./index.html" class="btn-secondary">🏠 Wszystkie gry</a>
       </div>
     </div>
@@ -140,8 +187,8 @@
     <div class="card">
       <div class="card-emoji">🏆</div>
       <div id="winner-badge" class="winner-banner winner-p1">Wygrywa Niebieski!</div>
-      <h2 id="win-score-text">5 : 3</h2>
-      <p class="card-sub">Super bitwa czołgów! Zagracie jeszcze raz?</p>
+      <h2 id="win-score-text">3 : 1</h2>
+      <p class="card-sub">Niesamowita bitwa pancerna! Gramy rewanż?</p>
       <div class="btn-row">
         <button id="btn-rematch" class="btn-primary">🔄 Rewanż!</button>
         <button id="btn-back-menu" class="btn-secondary">⚙️ Zmień tryb</button>

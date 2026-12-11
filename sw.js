@@ -1,5 +1,5 @@
 // Offline Service Worker for Domowa Konsolka PWA (all 5 games cached offline, network-first)
-const CACHE_NAME = 'gry-arena-v4';
+const CACHE_NAME = 'gry-arena-v5';
 const ASSETS = [
   './',
   './index.html',
